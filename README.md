@@ -1,43 +1,40 @@
 # Real Estate Insider
 
-Real estate prospect discovery and website receptionist workspace.
+Private real estate prospect workspaces and an embeddable callback receptionist.
 
-## Website
-[Open Real Estate Insider](https://real-estate-insider-studio.wildcape16.chatgpt.site)
+**Website** [Open Real Estate Insider](https://real-estate-insider-studio.wildcape16.chatgpt.site)
 
 ## Features
-- Google Places Text Search using a user-provided API key
-- Prospect scoring, filtering, contact details and CSV import/export
-- Configurable receptionist with typed or browser speech input
-- Callback date, time and phone capture with confirmation
-- Local appointment list and CSV export
-- Website iframe embed
+- Email/password registration, login, logout, password change and account deletion
+- Per-account prospect directory, scoring, CSV import/export and appointments
+- Google Places Text Search using each user's own API key in Settings
+- Configurable receptionist, browser speech input and an embeddable callback widget
+- Shared server-side appointment inbox for each account
 
 ## Functional workflow
 ```mermaid
 flowchart TD
- A[Search area or import CSV] --> B[Rank prospects]
- B --> C[Configure receptionist]
- C --> D[Visitor conversation]
- D --> E[Confirm callback]
- E --> F[Local appointment list]
+ A[Register or sign in] --> B[Add Places API key]
+ B --> C[Search or import prospects]
+ C --> D[Review priorities]
+ D --> E[Configure receptionist]
+ E --> F[Embed widget]
+ F --> G[Visitor confirms callback]
+ G --> H[Private appointment inbox]
 ```
 
 ## Technical architecture
 ```mermaid
 flowchart LR
- UI[HTML CSS JavaScript] --> API[Google Places API]
- UI --> LS[Browser localStorage]
- UI --> SR[Browser speech recognition]
- UI --> EMB[Embeddable iframe]
+ UI[Browser editor] --> API[Cloudflare Worker API]
+ API --> DB[(D1 accounts and workspaces)]
+ UI --> PL[Google Places API]
+ W[Embedded widget] --> API
 ```
 
-## Run locally
-Serve the dist directory with `python -m http.server 8000 --directory dist` and open http://localhost:8000.
+## Setup
+Run `node scripts/build.mjs` to build the Worker and copy SQL migrations. Sites provisions the `DB` D1 binding declared in `.openai/hosting.json` and applies the migrations. Local execution requires a Cloudflare Worker runtime with a D1 binding and the SQL in `drizzle/`.
 
-## Integrations and limitations
-Enter a Google Places API key in Settings to search live listings. Enable Places API (New), configure key restrictions appropriately, and check Google Cloud billing. Search results can incur charges. Keys stay in memory for the current session. Sample records are illustrative.
+Each user supplies a Google Places API (New) key in Settings. Search requests can incur Google Cloud charges. Restrict the key to the appropriate API and website referrers where supported. The key stays in browser memory and must be re-entered after reload or sign-in. No key is shared with other accounts or stored in D1.
 
-The receptionist is a configurable, rule-based prototype. Browser speech recognition depends on browser support and permission and may use a browser vendor's online service. Appointments and settings are stored in the current browser. Embedded visitors do not share a central booking database. Add a secure backend, consent and retention controls, and calendar integration before production use. Website URLs do not automatically scrape business content.
-
-CSV columns are name, address, website, phone, rating and reviews. Only name is required.
+Passwords are hashed with salted PBKDF2-SHA256. Sessions use secure HttpOnly cookies. Registration does not verify email ownership and there is no password recovery flow. Use a unique password. The receptionist uses rule-based responses; speech recognition depends on browser support and permissions and may use an online browser service. Public widgets receive only configured public business information and submit confirmed callbacks to the owner's inbox. Sample prospects are illustrative.
